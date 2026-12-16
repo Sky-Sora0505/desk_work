@@ -1,0 +1,39 @@
+# 夜間リリース演習の環境
+#   作業PC（workpc） ──front── 検証サーバー（app-stg01） ──back── 本番サーバー（app-prd01）
+# 本番へは、作業PCから直接つながらない。検証サーバーを踏み台にする。
+name: release-practice
+
+services:
+  workpc:
+    build: .
+    image: release-practice:latest
+    hostname: workpc
+    init: true
+    environment: { ROLE: workpc }
+    volumes: [ "keys:/keys" ]
+    networks: [ front ]
+
+  app-stg01:
+    image: release-practice:latest
+    hostname: app-stg01
+    init: true
+    environment: { ROLE: stg }
+    volumes: [ "keys:/keys" ]
+    networks: [ front, back ]
+    depends_on: [ workpc ]
+
+  app-prd01:
+    image: release-practice:latest
+    hostname: app-prd01
+    init: true
+    environment: { ROLE: prd }
+    volumes: [ "keys:/keys" ]
+    networks: [ back ]
+    depends_on: [ workpc ]
+
+volumes:
+  keys:
+
+networks:
+  front:
+  back:
